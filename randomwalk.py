@@ -1,12 +1,18 @@
 import math
 import random
 import time
-import pyautogui
+from Xlib import display as xdisplay, X
+from Xlib.ext import xtest
 
-width, height = pyautogui.size()
+_disp = xdisplay.Display()
+width, height = _disp.screen().root.get_geometry().width, _disp.screen().root.get_geometry().height
 
 # Target location
 widthto, heightto = width * 0.6, height/height
+
+def move_cursor(x, y):
+    xtest.fake_input(_disp, X.MotionNotify, x=round(x), y=round(y))
+    _disp.flush()
 
 def check_at_target(x, y):
 
@@ -22,7 +28,8 @@ def random_walk_to():
     # print(f"Screen width: {width}")
     # print(f"Screen height: {height}")
 
-    x, y = pyautogui.position()
+    ptr = _disp.screen().root.query_pointer()
+    x, y = ptr.root_x, ptr.root_y
 
     if x == widthto:
         widthto = check_at_target(x, y)
@@ -46,7 +53,7 @@ def random_walk_to():
 
         # Stop when close enough
         if distance < 3:
-            pyautogui.moveTo(widthto, heightto)
+            move_cursor(widthto, heightto)
             break
 
         # Normalize distance (0 -> 1)
@@ -86,11 +93,7 @@ def random_walk_to():
         x = max(0, min(width - 1, x))
         y = max(0, min(height - 1, y))
 
-        pyautogui.moveTo(
-            round(x),
-            round(y),
-            duration=random.uniform(0.05, 0.15)
-        )
+        move_cursor(x, y)
 
         # Timing variation
         time.sleep(random.uniform(0.02, 0.08))
