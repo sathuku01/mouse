@@ -1,13 +1,14 @@
 import time
 import subprocess
 import re
+import random
 
 import bear
 
 
 
-# Idle threshold (3 minutes)
-IDLE_SECONDS = 10
+# Idle threshold (randomized 54 to 186 seconds)
+IDLE_SECONDS = random.uniform(54, 186)
 triggered = False
 
 def get_idle_time():
@@ -35,8 +36,9 @@ while True:
     if idle >= IDLE_SECONDS and not triggered:
         bear.execute()
 
-        print("Moved mouse after 3 minutes idle.")
+        # print("Moved mouse after 3 minutes idle.")
         triggered = True
+        IDLE_SECONDS = random.uniform(54, 186)
 
     elif idle < IDLE_SECONDS:
         # User has interacted again
